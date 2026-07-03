@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BoxSpace — Depozitare sezonieră de haine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-soft:#EAFBF3;
+    --surface:#FFFFFF;
+    --ink:#152B22;
+    --ink-soft:#5B6B63;
+    --primary:#0D9D6E;
+    --primary-dark:#0A7F58;
+    --primary-pale:#DFF7EC;
+    --accent:#0D9D6E;
+    --accent-soft:#DFF7EC;
+    --secondary:#5B6B63;
+    --line:#E4E9E6;
+    --danger:#DC4E41;
+    --danger-soft:#FBE4E1;
+    --warn:#B8791A;
+    --warn-soft:#FBECD4;
+    --ok:#0A7F58;
+    --ok-soft:#DFF7EC;
+    --navy:#0B1120;
+    --navy-soft:#1B2436;
+    --radius:10px;
+    --shadow: 0 1px 2px rgba(15,35,25,0.04), 0 10px 24px rgba(15,35,25,0.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.55;
+  }
+  h1,h2,h3,h4,.display{
+    font-family:'Lora',serif;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0;
+    color:var(--ink);
+  }
+  .mono{font-family:'Inter',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;}
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+  svg.icon{width:22px;height:22px;stroke:var(--primary);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+  /* ---------- Nav ---------- */
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 40px;border-bottom:1px solid var(--line);
+    background:var(--bg);position:sticky;top:0;z-index:50;
+  }
+  .logo{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .logo-mark{
+    width:26px;height:26px;border:2.5px solid var(--primary);border-radius:7px;
+    position:relative;flex-shrink:0;
+  }
+  .logo-mark::after{
+    content:'';position:absolute;top:-3px;left:4px;width:12px;height:5px;
+    border:2.5px solid var(--primary);border-bottom:none;border-radius:4px 4px 0 0;
+  }
+  .logo-text{font-family:'Lora',serif;font-weight:700;font-size:20px;letter-spacing:-0.01em;color:var(--primary);}
+  .nav-links{display:flex;gap:30px;align-items:center;}
+  .nav-link{font-size:14.5px;font-weight:500;color:var(--ink-soft);background:none;border:none;padding:4px 0;border-bottom:2px solid transparent;}
+  .nav-link:hover, .nav-link.active{color:var(--ink);}
+  .nav-actions{display:flex;gap:10px;align-items:center;}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:11px 22px;border-radius:8px;font-size:14.5px;font-weight:600;
+    border:1.5px solid transparent;transition:all .15s ease;white-space:nowrap;
+  }
+  .btn-primary{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-primary:hover{background:var(--primary-dark);border-color:var(--primary-dark);}
+  .btn-outline{background:#fff;color:var(--ink);border-color:var(--line);}
+  .btn-outline:hover{background:var(--bg-soft);border-color:var(--primary);}
+  .btn-accent{background:var(--primary);color:#fff;border-color:var(--primary);}
+  .btn-accent:hover{background:var(--primary-dark);border-color:var(--primary-dark);}
+  .btn-sm{padding:8px 14px;font-size:13px;}
+  .btn-danger{background:transparent;color:var(--danger);border-color:var(--danger-soft);}
+  .btn-danger:hover{background:var(--danger);color:#fff;border-color:var(--danger);}
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+  .btn-block{width:100%;}
+
+  /* ---------- Layout helpers ---------- */
+  .wrap{max-width:1120px;margin:0 auto;padding:0 40px;width:100%;}
+  .section{padding:72px 0;}
+  .section-soft{background:var(--bg-soft);}
+  main{flex:1;}
+  .eyebrow{
+    font-family:'Inter',sans-serif;font-size:12px;letter-spacing:.1em;font-weight:700;
+    text-transform:uppercase;color:var(--primary);margin-bottom:12px;display:block;
+  }
+  .grid{display:grid;gap:24px;}
+  .grid-3{grid-template-columns:repeat(3,1fr);}
+  .grid-2{grid-template-columns:repeat(2,1fr);}
+  .grid-4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:860px){.grid-3,.grid-2,.grid-4{grid-template-columns:1fr;} .wrap{padding:0 20px;} .nav{padding:14px 20px;} .nav-links{display:none;}}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:80px 0 64px;background:var(--bg-soft);text-align:center;}
+  .hero h1{font-size:52px;line-height:1.08;color:var(--primary);}
+  .hero .sub{font-size:20px;color:var(--ink);margin-top:12px;}
+  .hero p.lead{font-size:16.5px;color:var(--ink-soft);max-width:600px;margin:18px auto 0;}
+  .hero-actions{display:flex;gap:14px;margin-top:30px;justify-content:center;}
+  @media(max-width:640px){.hero h1{font-size:36px;} .hero{text-align:left;} .hero-actions{justify-content:flex-start;}}
+
+  /* ---------- Icon circle ---------- */
+  .icon-circle{
+    width:54px;height:54px;border-radius:50%;background:var(--bg-soft);
+    display:flex;align-items:center;justify-content:center;margin-bottom:14px;flex-shrink:0;
+  }
+  .icon-circle.sm{width:40px;height:40px;}
+
+  /* ---------- "Ticket" repurposed as plain elevated card ---------- */
+  .ticket{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    position:relative;overflow:visible;box-shadow:var(--shadow);
+  }
+  .ticket-perf{border-top:1px solid var(--line);}
+  .ticket-num{
+    display:inline-block;font-size:12px;font-weight:700;color:var(--primary);
+    background:var(--bg-soft);padding:3px 10px;border-radius:20px;letter-spacing:.02em;
+  }
+
+  /* ---------- Package cards ---------- */
+  .pkg-card{padding:26px 24px;display:flex;flex-direction:column;gap:12px;}
+  .pkg-card.selected{outline:2px solid var(--primary);outline-offset:2px;}
+  .pkg-card.popular{border-color:var(--primary);}
+  .pkg-size{font-family:'Lora',serif;font-size:22px;font-weight:700;}
+  .pkg-price{font-family:'Inter',sans-serif;font-size:28px;font-weight:700;color:var(--primary);}
+  .pkg-price small{font-size:13px;font-weight:500;color:var(--ink-soft);}
+  .pkg-meta{font-size:13.5px;color:var(--ink-soft);}
+  .pkg-tab{display:flex;gap:6px;background:#F2F4F3;border-radius:24px;padding:4px;width:fit-content;}
+  .pkg-tab button{border:none;background:none;padding:8px 16px;border-radius:20px;font-size:13.5px;font-weight:600;color:var(--ink-soft);}
+  .pkg-tab button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow);}
+  .checklist{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:8px;}
+  .checklist li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:var(--ink-soft);}
+  .checklist li::before{content:'✓';color:var(--primary);font-weight:700;flex-shrink:0;}
+
+  .badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:700;}
+  .badge-accent{background:var(--primary-pale);color:var(--primary-dark);}
+  .badge-ok{background:var(--ok-soft);color:var(--ok);}
+  .badge-warn{background:var(--warn-soft);color:var(--warn);}
+  .badge-danger{background:var(--danger-soft);color:var(--danger);}
+
+  /* ---------- Cards / panels ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow);}
+  .step-card{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;padding:40px 0;border-bottom:1px solid var(--line);}
+  .step-card:nth-child(even) .step-copy{order:2;}
+  .step-copy{background:var(--bg-soft);border-radius:var(--radius);padding:26px;}
+  .step-num-badge{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .step-num{
+    width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;
+  }
+  .img-placeholder{
+    background:#EFEFEF;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;
+    color:#b7b7b7;font-size:12.5px;text-align:center;padding:10px;min-height:220px;
+  }
+  @media(max-width:760px){.step-card{grid-template-columns:1fr;} .step-card:nth-child(even) .step-copy{order:initial;}}
+
+  /* ---------- Forms ---------- */
+  label{font-size:13px;font-weight:600;color:var(--ink-soft);display:block;margin-bottom:6px;}
+  input,select{
+    width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:8px;
+    font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink);
+  }
+  input:focus,select:focus{outline:none;border-color:var(--primary);}
+  .field{margin-bottom:16px;}
+  .toggle-row{display:flex;border:1.5px solid var(--line);border-radius:24px;overflow:hidden;width:fit-content;background:#F2F4F3;}
+  .toggle-row button{border:none;background:none;padding:10px 20px;font-size:13.5px;font-weight:600;color:var(--ink-soft);}
+  .toggle-row button.active{background:var(--primary);color:#fff;}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);font-weight:700;}
+  tr:hover td{background:var(--bg-soft);}
+
+  /* ---------- Footer ---------- */
+  .cta-banner{background:var(--primary);color:#fff;text-align:center;padding:56px 0;}
+  .cta-banner h2{color:#fff;font-size:30px;}
+  .cta-banner p{color:rgba(255,255,255,0.9);margin-top:10px;}
+  .cta-banner .hero-actions{margin-top:26px;}
+  footer{background:var(--navy);color:#C6CDD6;margin-top:auto;padding:52px 0 26px;}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding-bottom:36px;border-bottom:1px solid var(--navy-soft);margin-bottom:22px;}
+  .foot-grid h4{color:#fff;font-size:15px;margin-bottom:14px;}
+  .foot-grid a{display:block;color:#98A2AD;font-size:13.5px;padding:5px 0;}
+  .foot-grid a:hover{color:#fff;}
+  .foot-social{display:flex;gap:12px;margin-top:14px;}
+  .foot-social span{width:32px;height:32px;border-radius:50%;background:var(--navy-soft);display:flex;align-items:center;justify-content:center;color:#98A2AD;font-size:13px;}
+  .foot-bottom{display:flex;justify-content:space-between;color:#7C8590;font-size:13px;flex-wrap:wrap;gap:10px;}
+  @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr;}}
+
+  .tabbar{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap;}
+  .tabbar button{background:none;border:none;padding:12px 4px;margin-right:22px;font-size:14.5px;font-weight:600;color:var(--ink-soft);border-bottom:2px solid transparent;}
+  .tabbar button.active{color:var(--ink);border-bottom-color:var(--primary);}
+
+  .empty{padding:40px 20px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line);border-radius:var(--radius);}
+  .toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:#fff;padding:14px 20px;border-radius:8px;font-size:14px;z-index:200;box-shadow:var(--shadow);max-width:320px;}
+  .checkline{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:12px;}
+  .checkline label{margin:0;font-weight:500;color:var(--ink);font-size:14px;}
+  .muted{color:var(--ink-soft);}
+  .price-line{display:flex;justify-content:space-between;padding:8px 0;font-size:14px;}
+  .price-total{display:flex;justify-content:space-between;padding-top:14px;margin-top:6px;border-top:1.5px solid var(--ink);font-weight:700;font-size:18px;}
+
+  /* ---------- Admin shell ---------- */
+  .admin-shell{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:calc(100vh - 65px);}
+  .admin-sidebar{border-right:1px solid var(--line);padding:28px 16px;background:var(--surface);}
+  .admin-sidebar .admin-brand{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;padding:0 12px 16px;}
+  .admin-nav-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:none;padding:11px 12px;border-radius:8px;font-size:14px;font-weight:500;color:var(--ink-soft);margin-bottom:2px;}
+  .admin-nav-item:hover{background:var(--bg-soft);color:var(--ink);}
+  .admin-nav-item.active{background:var(--primary);color:#fff;font-weight:600;}
+  .admin-main{padding:32px 40px;}
+  @media(max-width:860px){.admin-shell{grid-template-columns:1fr;} .admin-sidebar{display:flex;overflow-x:auto;padding:12px 16px;gap:4px;} .admin-nav-item{white-space:nowrap;} .admin-main{padding:24px 20px;}}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px;}
+  @media(max-width:860px){.kpi-grid{grid-template-columns:repeat(2,1fr);}}
+  .kpi-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;position:relative;box-shadow:var(--shadow);}
+  .kpi-card .eyebrow{margin-bottom:10px;}
+  .kpi-value{font-size:26px;font-weight:700;color:var(--ink);}
+  .kpi-sub{font-size:12.5px;color:var(--ink-soft);margin-top:4px;}
+
+  .barchart{display:flex;align-items:flex-end;gap:10px;height:200px;padding:10px 4px 0;border-bottom:1.5px solid var(--line);}
+  .barchart .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;}
+  .barchart .bar{width:100%;max-width:38px;background:var(--primary);border-radius:6px 6px 0 0;position:relative;transition:height .3s ease;}
+  .barchart .bar:hover{background:var(--primary-dark);}
+  .barchart .bar-label{font-size:10.5px;color:var(--ink-soft);margin-top:8px;text-align:center;white-space:nowrap;}
+  .barchart .bar-value{font-size:10.5px;color:var(--ink);font-weight:700;margin-bottom:4px;}
+
+  .hbar-row{display:flex;align-items:center;gap:12px;padding:10px 0;}
+  .hbar-label{width:150px;flex-shrink:0;font-size:13.5px;font-weight:500;}
+  .hbar-track{flex:1;background:var(--bg-soft);border-radius:8px;height:22px;overflow:hidden;}
+  .hbar-fill{height:100%;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;}
+  .hbar-fill span{color:#fff;font-size:11px;font-weight:700;}
+  .hbar-value{width:90px;flex-shrink:0;text-align:right;font-size:13px;font-weight:600;}
+
+  .segmented{display:flex;background:#F2F4F3;border-radius:24px;overflow:hidden;width:fit-content;padding:4px;}
+  .segmented button{border:none;background:none;padding:8px 18px;border-radius:20px;font-size:13px;font-weight:600;color:var(--ink-soft);}
+  .segmented button.active{background:#fff;color:var(--ink);box-shadow:var(--shadow);}
+
+  .coverage-badge{
+    display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;
+    background:var(--bg-soft);color:var(--primary-dark);padding:4px 10px;border-radius:20px;margin-left:2px;
+  }
+  @media(max-width:640px){.coverage-badge{display:none;}}
+
+  .faq-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .faq-item h4{font-size:15px;margin-bottom:8px;color:var(--primary-dark);}
+  .steps-preview-grid{grid-template-columns:repeat(5,1fr);gap:20px;}
+  @media(max-width:860px){.steps-preview-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:480px){.steps-preview-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* =========================================================
+   DATA / CONSTANTS
+   ========================================================= */
+const DURATIONS = {
+  scurta:   {label:"Depozitare pe termen scurt",   sub:"1–3 luni", min:1, max:3, def:2,
+    discounts:{mic:5, mediu:8, mare:10}},
+  sezoniera:{label:"Depozitare sezonieră",          sub:"3–6 luni", min:3, max:6, def:4,
+    discounts:{mic:7, mediu:10, mare:12}},
+  lunga:    {label:"Depozitare pe termen lung",     sub:"6–12 luni", min:6, max:12, def:9,
+    discounts:{mic:9, mediu:12, mare:15}},
+};
+const DURATION_ORDER = ["scurta","sezoniera","lunga"];
+
+const PACKAGES = {
+  mic:   {label:"Pachetul Mic",   price:75,  dims:"40 × 30 × 30 cm", desc:"15–20 articole ușoare (tricouri, pulovere subțiri)"},
+  mediu: {label:"Pachetul Mediu", price:150, dims:"60 × 40 × 40 cm", desc:"20–40 articole (geci subțiri, pulovere groase)"},
+  mare:  {label:"Pachetul Mare",  price:250, dims:"60 × 50 × 50 cm", desc:"40–60 articole (geci groase, paltoane, bocanci)"},
+};
+const PACKAGE_ORDER = ["mic","mediu","mare"];
+
+const CLEANING_PRICES = [
+  ["Cămașă, Bluză, Tricou",18.9],["Pantalon, Fustă",26.9],["Sacou, Pulover, Jachetă, Hanorac",29.9],
+  ["Bluză / Cămașă mătase",28.9],["Bluză trening, Bluză lucru",21.9],["Bluză pijama",19.9],
+  ["Cravată",17.9],["Fular, Căciulă, Pălărie",28.9],["Fustă ocazie",56.9],["Fustă plisată",52.9],
+  ["Pantalon scurt",22.9],["Pantalon lucru",24.9],["Pantalon trening",22.9],["Pantalon pijama",19.9],
+  ["Pantalon ski",54.9],["Salopetă",38.9],["Salopetă de lucru",38.9],["Salopetă matlasată / ski",56.9],
+  ["Rochie simplă – scurtă",35.9],["Rochie simplă – lungă",41.9],["Rochie mătase",69.9],["Rochie ocazie",78.9],
+  ["Rochie mireasă – simplă",239.9],["Rochie mireasă – amplă / accesorii",349.9],
+  ["Canadiană subțire",42.9],["Canadiană groasă iarnă",54.9],["Canadiană puf",58.9],
+  ["Scurtă stofă",52.9],["Pardesiu / Palton / Balon / Impermeabil",54.9],["Guler de blană, Căciulă blană",94.9],
+  ["Haină piele naturală – scurtă",98.9],["Haină piele naturală – lungă",116.9],
+  ["Haină cojoc scurt",98.9],["Haină cojoc lung",116.9],["Haină blană naturală",169.9],
+  ["Pantalon / Fustă piele",86.9],["Palton blană sintetică",78.9],["Scurtă blană sintetică / imitație piele",64.9],
+  ["Vestă blană sintetică",51.9],["Vestă",24.9],["Vestă matlasată / puf",48.9],["Vestă piele / cojoc",82.9],
+];
+const PACKAGING_PRICE = 15;
+const INVENTORY_PRICE = 10;
+const PARTIAL_PICKUP_PRICE = 29;
+const ADMIN_EMAIL = "admin@boxspace.ro";
+const ADMIN_PASS = "admin123";
+const DEMO_CLIENT_EMAIL = "demo@boxspace.ro";
+const DEMO_CLIENT_PASS = "demo1234";
+
+/* ---- Zonă de acoperire: doar București și Ilfov ---- */
+const JUDETE = ["București","Ilfov"];
+const BUCURESTI_LOCALITATI = ["Sector 1","Sector 2","Sector 3","Sector 4","Sector 5","Sector 6"];
+// Distanțe aproximative față de București — folosite doar pentru estimarea costului de transport.
+const ILFOV_LOCALITATI = [
+  {name:"Voluntari", zone:"aproape"}, {name:"Pantelimon", zone:"aproape"}, {name:"Popești-Leordeni", zone:"aproape"},
+  {name:"Chiajna", zone:"aproape"}, {name:"Otopeni", zone:"aproape"}, {name:"Bragadiru", zone:"aproape"},
+  {name:"Chitila", zone:"aproape"}, {name:"Mogoșoaia", zone:"aproape"}, {name:"Dobroești", zone:"aproape"},
+  {name:"Măgurele", zone:"aproape"}, {name:"Jilava", zone:"aproape"}, {name:"Domnești", zone:"aproape"},
+  {name:"Glina", zone:"aproape"}, {name:"Tunari", zone:"aproape"}, {name:"Afumați", zone:"aproape"},
+  {name:"Clinceni", zone:"aproape"}, {name:"Cernica", zone:"aproape"},
+  {name:"Buftea", zone:"departe"}, {name:"Snagov", zone:"departe"}, {name:"Corbeanca", zone:"departe"},
+  {name:"Balotești", zone:"departe"}, {name:"Ștefăneștii de Jos", zone:"departe"}, {name:"Periș", zone:"departe"},
+  {name:"Ciolpani", zone:"departe"}, {name:"Vidra", zone:"departe"}, {name:"Berceni", zone:"departe"},
+  {name:"Copăceni", zone:"departe"}, {name:"Cornetu", zone:"departe"}, {name:"Dărăști-Ilfov", zone:"departe"},
+  {name:"1 Decembrie", zone:"departe"}, {name:"Ciorogârla", zone:"departe"}, {name:"Dragomirești-Vale", zone:"departe"},
+  {name:"Brănești", zone:"departe"}, {name:"Grădiștea", zone:"departe"}, {name:"Gruiu", zone:"departe"},
+  {name:"Nuci", zone:"departe"}, {name:"Petrăchioaia", zone:"departe"}, {name:"Moara Vlăsiei", zone:"departe"},
+  {name:"Găneasa", zone:"departe"}, {name:"Dascălu", zone:"departe"},
+];
+const TRANSPORT_PRICES = {bucuresti:0, aproape:15, departe:25};
+function transportCostFor(judet, localitate){
+  if(judet==="București") return TRANSPORT_PRICES.bucuresti;
+  const loc = ILFOV_LOCALITATI.find(l=>l.name===localitate);
+  return loc && loc.zone==="aproape" ? TRANSPORT_PRICES.aproape : TRANSPORT_PRICES.departe;
+}
+
+/* ---- Inline icon set (stroke-style, matches icon-circle component) ---- */
+const ICONS = {
+  box: `<svg class="icon" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>`,
+  truck: `<svg class="icon" viewBox="0 0 24 24"><path d="M1 3h13v13H1z"/><path d="M14 8h4l4 4v4h-8z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>`,
+  shield: `<svg class="icon" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>`,
+  calendar: `<svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>`,
+  sparkles: `<svg class="icon" viewBox="0 0 24 24"><path d="M12 2l1.6 4.8L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.2z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>`,
+  droplet: `<svg class="icon" viewBox="0 0 24 24"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>`,
+  iron: `<svg class="icon" viewBox="0 0 24 24"><path d="M3 15c0-5 4-9 9-9h4a3 3 0 0 1 3 3v3c0 3-2 5-5 5H6l-3 3v-5z"/><path d="M7 15v3"/></svg>`,
+  pin: `<svg viewBox="0 0 24 24" width="13" height="13" style="stroke:var(--primary-dark);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>`,
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let DB = {users:[], orders:[], requests:[]};
+let session = null; // {email, name} or {email:'admin'}
+let view = "home";
+let toastTimer = null;
+let booking = null; // in-progress booking draft
+let clientTab = "abonamente";
+let adminSection = "overview";
+let adminFilter30 = false;
+let adminClientSearch = "";
+let financeGroupBy = "zi"; // 'zi' | 'luna'
+let servicesTab = "depozitare"; // 'depozitare' | 'servicii' | 'transport'
+
+async function loadDB(){
+  try{
+    const r = await window.storage.get('boxspace-db', true);
+    DB = r ? JSON.parse(r.value) : {users:[], orders:[], requests:[]};
+  }catch(e){ DB = {users:[], orders:[], requests:[]}; }
+}
+async function saveDB(){
+  try{ await window.storage.set('boxspace-db', JSON.stringify(DB), true); }
+  catch(e){ console.error('Eroare la salvare', e); }
+}
+function uid(prefix){ return prefix + '-' + Math.random().toString(36).slice(2,8).toUpperCase(); }
+function fmt(n){ return n.toFixed(2).replace('.',','); }
+function addDays(d,n){ const x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function addMonths(d,n){ const x=new Date(d); x.setMonth(x.getMonth()+n); return x; }
+function fmtDate(d){ return new Date(d).toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function daysUntil(d){ return Math.ceil((new Date(d) - new Date())/86400000); }
+function showToast(msg){
+  clearTimeout(toastTimer);
+  let t = document.getElementById('toast');
+  if(!t){ t = document.createElement('div'); t.id='toast'; t.className='toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.style.display='block';
+  toastTimer = setTimeout(()=>{ t.style.display='none'; }, 3200);
+}
+
+function computeIntegral(size, durKey, months){
+  const base = PACKAGES[size].price * months;
+  const disc = DURATIONS[durKey].discounts[size];
+  return {base, disc, total: base * (1 - disc/100)};
+}
+
+/* =========================================================
+   RENDER SHELL
+   ========================================================= */
+function setView(v){ view = v; window.scrollTo(0,0); render(); }
+
+function render(){
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    ${renderNav()}
+    <main>${renderView()}</main>
+    ${view!=='clientDashboard' && view!=='adminDashboard' ? renderFooter() : ''}
+  `;
+  attachHandlers();
+}
+
+function renderNav(){
+  const loggedClient = session && session.role==='client';
+  const loggedAdmin = session && session.role==='admin';
+  return `
+  <div class="nav">
+    <div class="logo" data-nav="home">
+      <div class="logo-mark"></div>
+      <div class="logo-text">BoxSpace</div>
+      <span class="coverage-badge">${ICONS.pin} Disponibil în București și Ilfov</span>
+    </div>
+    <div class="nav-links">
+      <button class="nav-link ${view==='services'?'active':''}" data-servicestab="depozitare" data-nav="services">Servicii</button>
+      <button class="nav-link ${view==='services'?'active':''}" data-nav="services">Prețuri</button>
+      <button class="nav-link ${view==='howItWorks'?'active':''}" data-nav="howItWorks">Cum funcționează</button>
+      <button class="nav-link ${view==='contact'?'active':''}" data-nav="contact">Contact</button>
+    </div>
+    <div class="nav-actions">
+      ${loggedClient ? `
+        <button class="btn btn-outline btn-sm" data-nav="clientDashboard">Contul meu</button>
+        <button class="btn btn-sm btn-danger" data-action="logout">Ieși</button>
+      ` : loggedAdmin ? `
+        <button class="btn btn-outline btn-sm" data-nav="adminDashboard">Admin</button>
+        <button class="btn btn-sm btn-danger" data-action="logout">Ieși</button>
+      ` : `
+        <button class="btn btn-outline btn-sm" data-action="startLogin">Autentificare</button>
+        <button class="btn btn-primary btn-sm" data-action="startRegister">Înregistrare</button>
+      `}
+    </div>
+  </div>`;
+}
+
+function renderFooter(){
+  return `
+  <section class="cta-banner">
+    <div class="wrap">
+      <h2>Pregătit să economisești spațiu?</h2>
+      <p>Creează-ți un cont și începe să folosești serviciile BoxSpace chiar acum.</p>
+      <p>În prezent, serviciile noastre sunt disponibile doar în București și județul Ilfov.</p>
+      <div class="hero-actions">
+        <button class="btn btn-outline" data-action="startRegister">Creează cont</button>
+        <button class="btn btn-outline" data-nav="contact">Contactează-ne</button>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="logo-text" style="color:#fff;margin-bottom:10px;">BoxSpace</div>
+          <p style="font-size:13.5px;color:#98A2AD;">Servicii de depozitare sezonieră pentru hainele tale, în București și Ilfov.</p>
+          <div class="foot-social"><span>f</span><span>◎</span><span>𝕏</span></div>
+        </div>
+        <div>
+          <h4>Servicii</h4>
+          <a data-servicestab="depozitare" data-nav="services">Depozitare sezonieră</a>
+          <a data-servicestab="servicii" data-nav="services">Curățare</a>
+          <a data-servicestab="servicii" data-nav="services">Spălare</a>
+          <a data-servicestab="servicii" data-nav="services">Călcare</a>
+        </div>
+        <div>
+          <h4>Companie</h4>
+          <a data-nav="home">Despre noi</a>
+          <a data-nav="howItWorks">Cum funcționează</a>
+          <a data-nav="services">Prețuri</a>
+          <a data-nav="contact">Contact</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a data-nav="contact">Termeni și condiții</a>
+          <a data-nav="contact">Politica de confidențialitate</a>
+          <a data-nav="contact">Politica de cookies</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 BoxSpace. Toate drepturile rezervate.</span>
+        <span>Disponibil în București și județul Ilfov.</span>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function renderView(){
+  switch(view){
+    case 'home': return renderHome();
+    case 'howItWorks': return renderHowItWorks();
+    case 'services': return renderServices();
+    case 'contact': return renderContact();
+    case 'auth': return renderAuth();
+    case 'booking': return renderBooking();
+    case 'clientDashboard': return renderClientDashboard();
+    case 'adminDashboard': return renderAdminDashboard();
+    default: return renderHome();
+  }
+}
+
+/* =========================================================
+   HOME
+   ========================================================= */
+function renderHome(){
+  return `
+  <section class="hero">
+    <div class="wrap">
+      <h1>BoxSpace</h1>
+      <p class="sub">Depozitare sezonieră pentru hainele tale</p>
+      <p class="lead">Economisește spațiu și timp cu serviciul nostru de preluare, depozitare și livrare a hainelor sezoniere.</p>
+      <p class="lead" style="color:var(--primary-dark);font-weight:600;">Disponibil în prezent doar în București și Ilfov.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" data-action="startRegister">Rezervă acum →</button>
+        <button class="btn btn-outline" data-nav="howItWorks">Află mai multe</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div style="text-align:center;margin-bottom:36px;">
+        <h2 style="font-size:32px;">Cum funcționează</h2>
+        <p class="muted" style="margin-top:8px;">Procesul nostru simplu în 5 pași pentru depozitarea hainelor tale sezoniere</p>
+      </div>
+      <div class="grid steps-preview-grid">
+        ${[
+          [ICONS.box,"1. Rezervare","Alege tipul de spațiu și volumul necesar pentru depozitare."],
+          [ICONS.truck,"2. Preluare","Reprezentanții noștri vin la adresa ta și preiau bunurile."],
+          [ICONS.shield,"3. Depozitare","Hainele tale sunt păstrate în condiții optime, în spații securizate."],
+          [ICONS.truck,"4. Livrare","Solicită returnarea articolelor când ai nevoie de ele."],
+          [ICONS.calendar,"5. Flexibilitate","Gestionează online articolele depozitate și solicită returul lor."],
+        ].map(([icon,title,desc])=>`
+          <div style="text-align:center;">
+            <div class="icon-circle" style="margin:0 auto 14px;">${icon}</div>
+            <h4 style="font-size:16px;margin-bottom:8px;">${title}</h4>
+            <p class="muted" style="font-size:13.5px;">${desc}</p>
+          </div>`).join('')}
+      </div>
+      <div style="text-align:center;margin-top:32px;">
+        <button class="btn btn-outline" data-nav="howItWorks">Vezi flow-ul complet</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div style="text-align:center;margin-bottom:36px;">
+        <h2 style="font-size:32px;">Avantajele BoxSpace</h2>
+        <p class="muted" style="margin-top:8px;">De ce să alegi serviciul nostru de depozitare</p>
+      </div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="icon-circle sm">${ICONS.truck}</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Preluare și livrare</h3>
+          <p class="muted">Nu trebuie să mergi personal la depozit, totul este preluat și returnat la cerere.</p>
+        </div>
+        <div class="card">
+          <div class="icon-circle sm">${ICONS.shield}</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Control climatic</h3>
+          <p class="muted">Ideal pentru depozitarea hainelor și a altor articole sensibile la temperatură și umiditate.</p>
+        </div>
+        <div class="card">
+          <div class="icon-circle sm">${ICONS.calendar}</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Flexibilitate</h3>
+          <p class="muted">Poți recupera oricând bunurile de care ai nevoie și îți poți ajusta nevoile de spațiu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-soft">
+    <div class="wrap">
+      <div style="text-align:center;margin-bottom:36px;">
+        <h2 style="font-size:32px;">Servicii adiționale</h2>
+        <p class="muted" style="margin-top:8px;">Pe lângă depozitare, oferim și alte servicii pentru hainele tale</p>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:28px;">
+        <div class="card" style="background:#fff;">
+          <div class="icon-circle sm">${ICONS.sparkles}</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Curățare</h3>
+          <p class="muted">Servicii profesionale de curățare pentru toate tipurile de haine.</p>
+        </div>
+        <div class="card" style="background:#fff;">
+          <div class="icon-circle sm">${ICONS.droplet}</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Spălare</h3>
+          <p class="muted">Spălare delicată cu detergenți de calitate pentru hainele tale.</p>
+        </div>
+        <div class="card" style="background:#fff;">
+          <div class="icon-circle sm">${ICONS.iron}</div>
+          <h3 style="font-size:18px;margin-bottom:8px;">Călcare</h3>
+          <p class="muted">Servicii de călcare profesională pentru a-ți păstra hainele impecabile.</p>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-primary" data-servicestab="servicii" data-nav="services">Vezi toate serviciile</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderContact(){
+  return `<section class="section"><div class="wrap" style="max-width:640px;">
+    <span class="eyebrow">Contact</span>
+    <h2 style="font-size:32px;">Scrie-ne</h2>
+    <p class="muted" style="margin:14px 0 28px;">Răspundem în aceeași zi lucrătoare.</p>
+    <div class="card">
+      <div class="field"><label>Nume</label><input id="c-name" placeholder="Numele tău"></div>
+      <div class="field"><label>Email</label><input id="c-email" placeholder="email@exemplu.ro"></div>
+      <div class="field"><label>Mesaj</label><input id="c-msg" placeholder="Cu ce te putem ajuta?"></div>
+      <button class="btn btn-primary btn-block" data-action="sendContact">Trimite mesajul</button>
+    </div>
+  </div></section>`;
+}
+
+/* =========================================================
+   HOW IT WORKS
+   ========================================================= */
+function renderHowItWorks(){
+  const steps = [
+    [ICONS.box,"Creează un cont","Primul pas este să îți creezi un cont pe platforma noastră. Acest lucru îți va permite să gestionezi rezervările, să vezi istoricul și să soliciți livrări.",
+      ["Înregistrare rapidă cu email și parolă","Profil personal pentru gestionarea serviciilor","Acces la istoricul comenzilor și plăților"], "Creează cont"],
+    [ICONS.box,"Alege pachetul","Selectează pachetul care se potrivește nevoilor tale. Avem opțiuni pentru diferite cantități de haine și perioade de depozitare.",
+      ["Pachete pentru toate nevoile: Mic, Mediu, Mare","Opțiuni flexibile de durată: 1-3, 3-6 sau 6-12 luni","Discount pentru plata integrală în avans"], "Vezi pachete"],
+    [ICONS.calendar,"Programează ridicarea","Alege data și intervalul orar când dorești să fie preluate hainele tale. Echipa noastră va veni la adresa ta pentru a le prelua.",
+      ["Programare flexibilă în funcție de disponibilitatea ta","Confirmarea programării prin email","Posibilitatea de a reprograma cu 24h înainte"], null],
+    [ICONS.truck,"Preluare și plată","La data stabilită, echipa noastră vine să preia hainele tale. Poți plăti online în avans sau la momentul ridicării.",
+      ["Plată online sau la ridicare","Ambalare și inventariere disponibile ca servicii adiționale","Primești confirmarea preluării și inventarul"], null],
+    [ICONS.shield,"Depozitare în siguranță","Hainele tale sunt depozitate în condiții optime, în spații special amenajate, cu temperatură și umiditate controlate.",
+      ["Spații securizate cu monitorizare 24/7","Control al temperaturii și umidității","Protecție împotriva insectelor și dăunătorilor"], null],
+    [ICONS.truck,"Livrare la cerere","Când ai nevoie de hainele tale, poți solicita livrarea lor prin contul tău. Poți opta pentru livrarea integrală sau parțială.",
+      ["Livrare la adresa ta, la data aleasă","Opțiune de livrare parțială (29 lei/livrare, anunț 48h)","Posibilitatea de a returna articolele la depozitare"], null],
+  ];
+  return `<section class="section"><div class="wrap">
+    <div style="text-align:center;margin-bottom:20px;">
+      <h1 style="font-size:36px;">Cum funcționează</h1>
+      <p class="muted" style="margin-top:8px;">Procesul nostru simplu pentru depozitarea hainelor tale sezoniere</p>
+    </div>
+    ${steps.map((s,i)=>{
+      const [icon,title,desc,bullets,btn] = s;
+      return `<div class="step-card">
+        <div class="step-copy">
+          <div class="step-num-badge"><div class="step-num">${i+1}</div><h3 style="font-size:19px;">${title}</h3></div>
+          <p class="muted" style="margin-bottom:14px;">${desc}</p>
+          <ul class="checklist">${bullets.map(b=>`<li>${b}</li>`).join('')}</ul>
+          ${btn ? `<button class="btn btn-primary btn-sm" style="margin-top:14px;" ${btn==='Creează cont' ? 'data-action="startRegister"' : 'data-nav="services"'}>${btn}</button>` : ''}
+        </div>
+        <div class="img-placeholder">Fotografie recomandată — 1000×750 px</div>
+      </div>`;
+    }).join('')}
+
+    ${renderPricingFAQ()}
+
+    <div style="text-align:center;margin-top:40px;">
+      <button class="btn btn-primary" data-action="startRegister">Rezervă acum</button>
+    </div>
+  </div></section>`;
+}
+
+/* =========================================================
+   SERVICES / PRICING (tabs: Depozitare / Servicii adiționale / Transport)
+   ========================================================= */
+let svcDur = "scurta";
+const SERVICES_TABS = [["depozitare","Depozitare"],["servicii","Servicii adiționale"],["transport","Transport"]];
+
+function renderServices(){
+  return `<section class="section"><div class="wrap">
+    <span class="eyebrow">Servicii &amp; prețuri</span>
+    <h1 style="font-size:38px;margin-bottom:6px;">Tot ce trebuie să știi despre costuri</h1>
+    <p class="muted" style="margin-bottom:24px;">Disponibil în București și în toate localitățile din județul Ilfov.</p>
+
+    <div class="segmented" style="margin-bottom:30px;">
+      ${SERVICES_TABS.map(([k,label])=>`<button data-servicestab="${k}" class="${servicesTab===k?'active':''}">${label}</button>`).join('')}
+    </div>
+
+    ${servicesTab==='depozitare' ? renderServicesTabDepozitare() : ''}
+    ${servicesTab==='servicii' ? renderServicesTabAdditional() : ''}
+    ${servicesTab==='transport' ? renderServicesTabTransport() : ''}
+
+    ${renderPricingFAQ()}
+  </div></section>`;
+}
+
+function renderServicesTabDepozitare(){
+  const d = DURATIONS[svcDur];
+  return `
+    <div class="pkg-tab" id="dur-tabs">
+      ${DURATION_ORDER.map(k=>`<button data-durtab="${k}" class="${k===svcDur?'active':''}">${DURATIONS[k].sub}</button>`).join('')}
+    </div>
+    <p class="muted" style="margin:16px 0 26px;">${d.label} · discount la plata integrală a întregii perioade.</p>
+
+    <div class="grid grid-3">
+      ${PACKAGE_ORDER.map(k=>{
+        const p = PACKAGES[k];
+        const disc = d.discounts[k];
+        const exampleMonths = d.def;
+        const integral = computeIntegral(k, svcDur, exampleMonths);
+        return `<div class="ticket pkg-card">
+          <div class="pkg-size">${p.label}</div>
+          <div class="pkg-price">${p.price} lei<small> / lună</small></div>
+          <div class="pkg-meta">${p.dims}<br>${p.desc}</div>
+          <ul class="checklist">
+            <li>Spațiu climatizat, securizat 24/7</li>
+            <li>Acces online la inventar</li>
+            <li>−${disc}% la plata integrală (${d.sub})</li>
+          </ul>
+          <div class="price-line"><span class="muted">Ex. ${exampleMonths} luni, plată integrală</span><span class="mono">${fmt(integral.total)} lei</span></div>
+          <button class="btn btn-primary btn-block" data-action="startBooking" data-size="${k}" data-dur="${svcDur}">Rezervă ${p.label.toLowerCase()}</button>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div style="margin-top:36px;">
+      <h3 style="font-size:19px;margin-bottom:16px;">Reduceri pentru plata integrală</h3>
+      <div class="grid grid-3">
+        ${DURATION_ORDER.map(k=>`
+          <div class="card">
+            <div style="font-weight:600;margin-bottom:10px;">${DURATIONS[k].label} (${DURATIONS[k].sub})</div>
+            ${PACKAGE_ORDER.map(sz=>`<div class="price-line"><span class="muted">${PACKAGES[sz].label}</span><span class="badge badge-accent">−${DURATIONS[k].discounts[sz]}%</span></div>`).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+function renderServicesTabAdditional(){
+  return `
+    <p class="muted" style="max-width:640px;margin-bottom:28px;">Aceste servicii se aleg din contul tău, pentru articolele deja înregistrate la depozitare — nu sunt incluse automat în abonament și se plătesc o singură dată, nu lunar.</p>
+    <div class="grid grid-3" style="margin-bottom:40px;">
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:8px;">Ambalare profesională</h3>
+        <p class="muted" style="margin-bottom:10px;">Împachetare în huse și cutii dedicate, pentru articole delicate.</p>
+        <div class="mono" style="font-size:20px;color:var(--primary);">${PACKAGING_PRICE} lei / comandă</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:8px;">Inventariere foto</h3>
+        <p class="muted" style="margin-bottom:10px;">Fiecare articol e fotografiat și listat în contul tău, pentru selecție ușoară.</p>
+        <div class="mono" style="font-size:20px;color:var(--primary);">${INVENTORY_PRICE} lei / comandă</div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px;margin-bottom:8px;">Ridicare parțială</h3>
+        <p class="muted" style="margin-bottom:10px;">Primești înapoi doar piesele de care ai nevoie acum, cu anunț cu minim 48h înainte.</p>
+        <div class="mono" style="font-size:20px;color:var(--primary);">${PARTIAL_PICKUP_PRICE} lei / livrare</div>
+      </div>
+    </div>
+    <h2 style="font-size:22px;margin-bottom:16px;">Curățare / spălare / călcare — preț pe articol</h2>
+    <div class="card" style="padding:0;overflow:hidden;">
+      <table>
+        <thead><tr><th>Articol</th><th style="text-align:right;">Preț</th></tr></thead>
+        <tbody>
+          ${CLEANING_PRICES.map(([n,p])=>`<tr><td>${n}</td><td class="mono" style="text-align:right;">${fmt(p)} lei</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderServicesTabTransport(){
+  return `
+    <p class="muted" style="max-width:640px;margin-bottom:24px;">Costul de preluare și livrare depinde de zonă. Se calculează automat, pe baza adresei, la pasul de rezervare.</p>
+    <div class="grid grid-3">
+      <div class="card">
+        <span class="badge badge-ok" style="margin-bottom:10px;display:inline-block;">Gratuit</span>
+        <h3 style="font-size:18px;margin-bottom:8px;">București</h3>
+        <p class="muted" style="margin-bottom:10px;">Toate cele 6 sectoare.</p>
+        <div class="mono" style="font-size:20px;color:var(--primary);">0 lei</div>
+      </div>
+      <div class="card">
+        <span class="badge badge-warn" style="margin-bottom:10px;display:inline-block;">Ilfov, până la 10 km</span>
+        <h3 style="font-size:18px;margin-bottom:8px;">Localități apropiate</h3>
+        <p class="muted" style="margin-bottom:10px;">Ex: Voluntari, Otopeni, Pantelimon, Chiajna, Popești-Leordeni.</p>
+        <div class="mono" style="font-size:20px;color:var(--primary);">${TRANSPORT_PRICES.aproape} lei</div>
+      </div>
+      <div class="card">
+        <span class="badge badge-danger" style="margin-bottom:10px;display:inline-block;">Ilfov, peste 10 km</span>
+        <h3 style="font-size:18px;margin-bottom:8px;">Localități mai îndepărtate</h3>
+        <p class="muted" style="margin-bottom:10px;">Ex: Buftea, Snagov, Corbeanca, Balotești, Periș.</p>
+        <div class="mono" style="font-size:20px;color:var(--primary);">${TRANSPORT_PRICES.departe} lei</div>
+      </div>
+    </div>`;
+}
+
+function renderPricingFAQ(){
+  const faq = [
+    ["Unde este disponibil BoxSpace?", "Momentan doar în București și în județul Ilfov, pentru toate localitățile acestuia. Extindem aria de acoperire pe măsură ce deschidem depozite noi."],
+    ["Pot plăti la ridicare, nu doar online?", "Da. Poți alege plata online în avans sau plata în numerar/card la ridicare — alegi din contul tău, la fiecare comandă."],
+    ["Ce se întâmplă când expiră termenul de depozitare?", "Te contactăm înainte de expirare ca să stabilim dacă vrei să prelungești abonamentul sau să primești hainele înapoi."],
+    ["Cum cer înapoi doar câteva articole?", "Din cont, secțiunea „Ridicare parțială” — alegi articolele și data livrării, cu minimum 48h anunț, cost fix 29 lei."],
+    ["Serviciile de curățare sunt incluse în abonament?", "Nu, se aleg separat din cont și se facturează o singură dată, pe articol, nu lunar."],
+    ["Există costuri ascunse?", "Nu. Practicăm transparență totală — costul de transport, discounturile și serviciile adiționale sunt afișate clar înainte de finalizarea rezervării."],
+  ];
+  return `
+    <div style="text-align:center;margin:48px 0 24px;">
+      <h2 style="font-size:26px;">Întrebări frecvente</h2>
+    </div>
+    <div class="grid grid-2">
+      ${faq.map(([q,a])=>`
+        <div class="faq-item">
+          <h4>${q}</h4>
+          <p class="muted" style="font-size:13.5px;">${a}</p>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+
+/* =========================================================
+   AUTH
+   ========================================================= */
+let authMode = "login"; // or 'register'
+function renderAuth(){
+  return `<section class="section"><div class="wrap" style="max-width:440px;">
+    <div class="toggle-row" style="margin-bottom:28px;">
+      <button data-authmode="login" class="${authMode==='login'?'active':''}">Autentificare</button>
+      <button data-authmode="register" class="${authMode==='register'?'active':''}">Creează cont</button>
+    </div>
+    <div class="card">
+      ${authMode==='register' ? `<div class="field"><label>Nume complet</label><input id="a-name" placeholder="Ana Popescu"></div>` : ''}
+      <div class="field"><label>Email</label><input id="a-email" placeholder="email@exemplu.ro"></div>
+      <div class="field"><label>Parolă</label><input id="a-pass" type="password" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-block" data-action="${authMode==='register'?'doRegister':'doLogin'}">${authMode==='register'?'Creează cont':'Intră în cont'}</button>
+      <div style="display:flex;gap:8px;margin-top:16px;">
+        <button class="btn btn-outline btn-sm btn-block" data-action="demoClientLogin">Cont demo client</button>
+        <button class="btn btn-outline btn-sm btn-block" data-action="demoAdminLogin">Cont demo admin</button>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+/* =========================================================
+   BOOKING FLOW
+   ========================================================= */
+function startBooking(size, durKey){
+  const d = DURATIONS[durKey || 'scurta'];
+  booking = {
+    size: size || 'mic',
+    durKey: durKey || 'scurta',
+    months: d.def,
+    payment: 'integral',
+    judet: 'București',
+    localitate: 'Sector 1',
+    strada: '',
+    numar: '',
+    detalii: '',
+  };
+  setView('booking');
+}
+function renderBooking(){
+  if(!booking) booking = {size:'mic', durKey:'scurta', months:DURATIONS.scurta.def, payment:'integral', judet:'București', localitate:'Sector 1', strada:'', numar:'', detalii:''};
+  const d = DURATIONS[booking.durKey];
+  const pkg = PACKAGES[booking.size];
+  const disc = d.discounts[booking.size];
+  const integral = computeIntegral(booking.size, booking.durKey, booking.months);
+  const monthlyTotal = pkg.price;
+  const localitati = booking.judet==='București' ? BUCURESTI_LOCALITATI : ILFOV_LOCALITATI.map(l=>l.name);
+  const transportCost = transportCostFor(booking.judet, booking.localitate);
+  const todayTotal = (booking.payment==='integral' ? integral.total : monthlyTotal) + transportCost;
+
+  return `<section class="section"><div class="wrap">
+    <span class="eyebrow">Rezervare</span>
+    <h1 style="font-size:32px;margin-bottom:28px;">Configurează-ți spațiul de depozitare</h1>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr;gap:32px;align-items:start;">
+      <div>
+        <h3 style="font-size:16px;margin-bottom:12px;">1. Durata depozitării</h3>
+        <div class="pkg-tab" style="margin-bottom:24px;">
+          ${DURATION_ORDER.map(k=>`<button data-bookdur="${k}" class="${k===booking.durKey?'active':''}">${DURATIONS[k].sub}</button>`).join('')}
+        </div>
+
+        <h3 style="font-size:16px;margin-bottom:12px;">2. Mărimea pachetului</h3>
+        <div class="grid grid-3" style="margin-bottom:24px;">
+          ${PACKAGE_ORDER.map(k=>{
+            const p = PACKAGES[k];
+            return `<div class="card pkg-card ${k===booking.size?'selected':''}" data-bookpkg="${k}" style="cursor:pointer;padding:16px;gap:6px;">
+              <div style="font-weight:600;">${p.label}</div>
+              <div class="mono" style="color:var(--primary);">${p.price} lei/lună</div>
+              <div class="muted" style="font-size:12.5px;">${p.desc}</div>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <h3 style="font-size:16px;margin-bottom:12px;">3. Numărul exact de luni (${d.min}–${d.max})</h3>
+        <input type="range" id="months-range" min="${d.min}" max="${d.max}" value="${booking.months}" style="margin-bottom:6px;">
+        <p class="muted" style="margin-bottom:24px;">Selectat: <strong>${booking.months} luni</strong></p>
+
+        <h3 style="font-size:16px;margin-bottom:12px;">4. Modalitate de plată</h3>
+        <div class="toggle-row" style="margin-bottom:8px;">
+          <button data-pay="lunar" class="${booking.payment==='lunar'?'active':''}">Lunar</button>
+          <button data-pay="integral" class="${booking.payment==='integral'?'active':''}">Integral (−${disc}%)</button>
+        </div>
+        <p class="muted" style="font-size:13px;margin-bottom:24px;">Plata integrală, la începutul perioadei, îți aduce discount de ${disc}% pentru acest pachet și această durată.</p>
+
+        <h3 style="font-size:16px;margin-bottom:6px;">5. Adresa de preluare</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:14px;">${ICONS.pin} Disponibil doar în București și județul Ilfov. Costul de transport se calculează automat.</p>
+        <div class="grid grid-2" style="margin-bottom:8px;">
+          <div class="field">
+            <label>Județ</label>
+            <select data-bookjudet>
+              ${JUDETE.map(j=>`<option value="${j}" ${j===booking.judet?'selected':''}>${j}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Localitate</label>
+            <select data-bookloc>
+              ${localitati.map(l=>`<option value="${l}" ${l===booking.localitate?'selected':''}>${l}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-2" style="margin-bottom:8px;">
+          <div class="field"><label>Stradă și număr</label><input id="book-strada" placeholder="Str. Exemplu nr. 10" value="${booking.strada}"></div>
+          <div class="field"><label>Bloc / Scară / Ap. (opțional)</label><input id="book-detalii" placeholder="Bl. 2, Sc. A, Ap. 5" value="${booking.detalii}"></div>
+        </div>
+        <div class="badge ${transportCost===0?'badge-ok':'badge-warn'}" style="margin-top:4px;">Transport: ${transportCost===0?'gratuit':transportCost+' lei'}</div>
+      </div>
+
+      <div class="ticket" style="padding:26px;position:sticky;top:100px;">
+        <span class="ticket-num">Rezumat comandă</span>
+        <h3 style="font-size:20px;margin:10px 0 4px;">${pkg.label}</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:10px;">${d.label} · ${booking.months} luni · ${booking.localitate}, ${booking.judet}</p>
+        <div class="ticket-perf"></div>
+        <div class="price-line"><span class="muted">Preț de bază / lună</span><span class="mono">${monthlyTotal} lei</span></div>
+        ${booking.payment==='integral' ? `
+          <div class="price-line"><span class="muted">Total ${booking.months} luni</span><span class="mono">${fmt(integral.base)} lei</span></div>
+          <div class="price-line"><span class="muted">Discount plată integrală</span><span class="badge badge-accent">−${disc}%</span></div>
+        ` : ``}
+        <div class="price-line"><span class="muted">Transport (preluare)</span><span class="mono">${transportCost===0?'Gratuit':fmt(transportCost)+' lei'}</span></div>
+        <div class="price-total"><span>${booking.payment==='integral'?'Total de plată azi':'De plătit acum (luna 1 + transport)'}</span><span>${fmt(todayTotal)} lei</span></div>
+        ${booking.payment==='lunar' ? `<p class="muted" style="font-size:12px;margin-top:6px;">Apoi ${monthlyTotal} lei/lună, fără discount.</p>` : ''}
+        <p class="muted" style="font-size:12px;margin-top:14px;">Serviciile adiționale (curățenie, ambalare, inventariere) se aleg separat, din cont, ca și cost unic — nu se adaugă la abonamentul lunar.</p>
+        <button class="btn btn-primary btn-block" style="margin-top:16px;" data-action="confirmBooking">
+          ${session && session.role==='client' ? 'Continuă spre plată' : 'Creează cont și continuă'}
+        </button>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+async function confirmBooking(){
+  if(!session || session.role!=='client'){
+    authMode = 'register';
+    showToast('Ai nevoie de un cont pentru a finaliza rezervarea.');
+    setView('auth');
+    return;
+  }
+  const d = DURATIONS[booking.durKey];
+  const pkg = PACKAGES[booking.size];
+  const integral = computeIntegral(booking.size, booking.durKey, booking.months);
+  const transportCost = transportCostFor(booking.judet, booking.localitate);
+  const total = (booking.payment==='integral' ? integral.total : pkg.price) + transportCost;
+  const today = new Date();
+  const order = {
+    id: uid('ORD'),
+    clientEmail: session.email,
+    size: booking.size,
+    durKey: booking.durKey,
+    months: booking.months,
+    payment: booking.payment,
+    address: {judet: booking.judet, localitate: booking.localitate, strada: booking.strada, detalii: booking.detalii},
+    transportCost: transportCost,
+    pickupRequestDate: today.toISOString(),
+    deadlineDate: addMonths(today, booking.months).toISOString(),
+    paymentStatus: 'neplătit',
+    paymentMethod: null,
+    receiptNumber: null,
+    firstAmount: total,
+    additionalServices: [],
+    status: 'activ',
+  };
+  DB.orders.push(order);
+  await saveDB();
+  booking = null;
+  showToast('Comandă creată. Alege metoda de plată din contul tău.');
+  clientTab = 'abonamente';
+  setView('clientDashboard');
+}
+
+/* =========================================================
+   CLIENT DASHBOARD
+   ========================================================= */
+function myOrders(){ return DB.orders.filter(o=>o.clientEmail===session.email); }
+
+function renderClientDashboard(){
+  if(!session || session.role!=='client'){ setView('auth'); return ''; }
+  return `<section class="section"><div class="wrap">
+    <span class="eyebrow">Contul meu</span>
+    <h1 style="font-size:30px;margin-bottom:6px;">Bună, ${session.name || session.email}</h1>
+    <p class="muted" style="margin-bottom:24px;">Gestionezi aici abonamentele, serviciile adiționale și ridicările parțiale.</p>
+
+    <div class="tabbar">
+      <button data-clienttab="abonamente" class="${clientTab==='abonamente'?'active':''}">Abonamentele mele</button>
+      <button data-clienttab="rezerva" class="${clientTab==='rezerva'?'active':''}">Rezervă spațiu nou</button>
+      <button data-clienttab="servicii" class="${clientTab==='servicii'?'active':''}">Servicii adiționale</button>
+      <button data-clienttab="partiala" class="${clientTab==='partiala'?'active':''}">Ridicare parțială</button>
+    </div>
+
+    ${clientTab==='abonamente' ? renderClientOrders() : ''}
+    ${clientTab==='rezerva' ? renderClientNewReservation() : ''}
+    ${clientTab==='servicii' ? renderClientAdditionalServices() : ''}
+    ${clientTab==='partiala' ? renderClientPartialPickup() : ''}
+  </div></section>`;
+}
+
+function renderClientOrders(){
+  const orders = myOrders();
+  if(orders.length===0) return `<div class="empty">Nu ai încă nicio comandă. <button class="btn btn-primary btn-sm" style="margin-top:12px;" data-clienttab="rezerva">Rezervă primul spațiu</button></div>`;
+  return `<div class="grid grid-2">
+    ${orders.map(o=>{
+      const pkg = PACKAGES[o.size]; const d = DURATIONS[o.durKey];
+      const left = daysUntil(o.deadlineDate);
+      const badge = left<=30 ? (left<0?'badge-danger':'badge-warn') : 'badge-ok';
+      const badgeText = left<0 ? `Expirat de ${Math.abs(left)} zile` : `${left} zile până la termen`;
+      return `<div class="ticket" style="padding:22px;">
+        <span class="ticket-num">${o.id}</span>
+        <h3 style="font-size:19px;margin:8px 0 2px;">${pkg.label} · ${d.sub}</h3>
+        <span class="badge ${badge}" style="margin:6px 0 12px;display:inline-block;">${badgeText}</span>
+        <div class="ticket-perf"></div>
+        <div class="price-line"><span class="muted">Dată solicitare ridicare</span><span>${fmtDate(o.pickupRequestDate)}</span></div>
+        <div class="price-line"><span class="muted">Termen depozitare până la</span><span>${fmtDate(o.deadlineDate)}</span></div>
+        ${o.address ? `<div class="price-line"><span class="muted">Adresă preluare</span><span>${o.address.localitate}, ${o.address.judet}</span></div>` : ''}
+        ${typeof o.transportCost === 'number' ? `<div class="price-line"><span class="muted">Transport</span><span>${o.transportCost===0?'Gratuit':fmt(o.transportCost)+' lei'}</span></div>` : ''}
+        <div class="price-line"><span class="muted">Plată</span><span class="badge ${o.paymentStatus==='plătit'?'badge-ok':'badge-warn'}">${o.paymentStatus}</span></div>
+        ${o.paymentStatus==='neplătit' ? `
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button class="btn btn-primary btn-sm" data-payorder="${o.id}" data-method="online">Plătește online (${fmt(o.firstAmount)} lei)</button>
+            <button class="btn btn-outline btn-sm" data-payorder="${o.id}" data-method="ridicare">Plătesc la ridicare</button>
+          </div>` : ''}
+        ${o.additionalServices.length ? `<p class="muted" style="font-size:12.5px;margin-top:10px;">${o.additionalServices.length} serviciu(i) adițional(e) adăugat(e).</p>` : ''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+function renderClientNewReservation(){
+  return `<div class="empty">
+    <p style="margin-bottom:16px;">Pornește o nouă rezervare de spațiu de depozitare.</p>
+    <button class="btn btn-primary" data-action="startBooking" data-size="mic" data-dur="scurta">Rezervă spațiu nou</button>
+  </div>`;
+}
+
+function renderClientAdditionalServices(){
+  const orders = myOrders();
+  if(orders.length===0) return `<div class="empty">Ai nevoie de un abonament activ pentru a adăuga servicii.</div>`;
+  return `<div class="card">
+    <div class="field">
+      <label>Alege abonamentul</label>
+      <select id="svc-order">
+        ${orders.map(o=>`<option value="${o.id}">${o.id} — ${PACKAGES[o.size].label}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>Câte articole vrei să trimiți la curățat?</label>
+      <input type="number" id="svc-count" min="0" value="1">
+    </div>
+    <div class="field">
+      <label>Tip curățare (se aplică pentru toate articolele selectate mai sus)</label>
+      <select id="svc-type">
+        ${CLEANING_PRICES.map(([n,p])=>`<option value="${p}" data-name="${n}">${n} — ${fmt(p)} lei/buc</option>`).join('')}
+      </select>
+    </div>
+    <p class="muted" style="font-size:12.5px;margin-bottom:6px;">Notă: dacă în cont ai fotografii ale articolelor depozitate (inventariere activă), le poți selecta individual în locul numărului de mai sus.</p>
+    <div class="checkline"><label>Ambalare profesională (+${PACKAGING_PRICE} lei, o singură dată)</label><input type="checkbox" id="svc-pack" style="width:18px;"></div>
+    <div class="checkline" style="border-bottom:none;"><label>Inventariere foto (+${INVENTORY_PRICE} lei, o singură dată)</label><input type="checkbox" id="svc-inv" style="width:18px;"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:18px;" data-action="addServices">Adaugă și plătește serviciile</button>
+  </div>`;
+}
+
+function renderClientPartialPickup(){
+  const orders = myOrders();
+  if(orders.length===0) return `<div class="empty">Ai nevoie de un abonament activ pentru a cere o ridicare parțială.</div>`;
+  const minDate = addDays(new Date(),2).toISOString().slice(0,10);
+  return `<div class="card">
+    <p class="muted" style="margin-bottom:16px;">Primești înapoi doar piesele de care ai nevoie acum; le poți trimite din nou la depozitare ulterior. Costul este de ${PARTIAL_PICKUP_PRICE} lei, cu anunț de minimum 48 de ore.</p>
+    <div class="field">
+      <label>Abonament</label>
+      <select id="pp-order">${orders.map(o=>`<option value="${o.id}">${o.id} — ${PACKAGES[o.size].label}</option>`).join('')}</select>
+    </div>
+    <div class="field"><label>Ce articole vrei livrate?</label><input id="pp-items" placeholder="Ex: 1 costum gri, 1 palton"></div>
+    <div class="field"><label>Data livrării dorite (minimum 48h de acum)</label><input type="date" id="pp-date" min="${minDate}" value="${minDate}"></div>
+    <button class="btn btn-primary btn-block" data-action="requestPartial">Trimite cererea (${PARTIAL_PICKUP_PRICE} lei)</button>
+  </div>`;
+}
+
+/* =========================================================
+   ADMIN DATA HELPERS
+   ========================================================= */
+function getTransactions(){
+  const tx = [];
+  DB.orders.forEach(o=>{
+    if(o.paymentStatus==='plătit'){
+      tx.push({date:o.pickupRequestDate, amount:o.firstAmount, type:'Abonament', label:PACKAGES[o.size].label, clientEmail:o.clientEmail, orderId:o.id});
+    }
+    (o.additionalServices||[]).forEach(s=>{
+      tx.push({date:s.date, amount:s.cost, type:'Servicii adiționale', label:s.itemName, clientEmail:o.clientEmail, orderId:o.id});
+    });
+  });
+  DB.requests.filter(r=>r.type==='partial').forEach(r=>{
+    tx.push({date:r.date, amount:r.cost, type:'Ridicare parțială', label:'Ridicare parțială', clientEmail:r.clientEmail, orderId:r.orderId});
+  });
+  return tx.sort((a,b)=> new Date(a.date)-new Date(b.date));
+}
+
+function groupRevenue(groupBy){
+  const tx = getTransactions();
+  const map = new Map();
+  tx.forEach(t=>{
+    const d = new Date(t.date);
+    const key = groupBy==='luna'
+      ? d.toLocaleDateString('ro-RO',{month:'short', year:'2-digit'})
+      : d.toLocaleDateString('ro-RO',{day:'2-digit',month:'2-digit'});
+    if(!map.has(key)) map.set(key, {key, total:0, count:0, sortDate:d});
+    const row = map.get(key);
+    row.total += t.amount; row.count += 1;
+  });
+  return [...map.values()].sort((a,b)=>a.sortDate-b.sortDate);
+}
+
+function packageStats(){
+  const stats = {};
+  PACKAGE_ORDER.forEach(k=> stats[k] = {size:k, count:0, revenue:0});
+  DB.orders.forEach(o=>{
+    stats[o.size].count += 1;
+    if(o.paymentStatus==='plătit') stats[o.size].revenue += o.firstAmount;
+  });
+  return PACKAGE_ORDER.map(k=>stats[k]);
+}
+function durationStats(){
+  const stats = {};
+  DURATION_ORDER.forEach(k=> stats[k] = {dur:k, count:0, revenue:0});
+  DB.orders.forEach(o=>{
+    stats[o.durKey].count += 1;
+    if(o.paymentStatus==='plătit') stats[o.durKey].revenue += o.firstAmount;
+  });
+  return DURATION_ORDER.map(k=>stats[k]);
+}
+function clientStats(){
+  return DB.users.map(u=>{
+    const orders = DB.orders.filter(o=>o.clientEmail===u.email);
+    const spent = getTransactions().filter(t=>t.clientEmail===u.email).reduce((s,t)=>s+t.amount,0);
+    const lastOrder = orders.length ? orders.reduce((a,b)=> new Date(a.pickupRequestDate)>new Date(b.pickupRequestDate)?a:b) : null;
+    const activeOrders = orders.filter(o=> daysUntil(o.deadlineDate) >= 0).length;
+    return {name:u.name, email:u.email, ordersCount:orders.length, activeOrders, spent, lastDate: lastOrder?lastOrder.pickupRequestDate:null};
+  }).sort((a,b)=> b.spent - a.spent);
+}
+
+/* =========================================================
+   ADMIN DASHBOARD
+   ========================================================= */
+const ADMIN_SECTIONS = [
+  ['overview','Prezentare generală'],
+  ['orders','Comenzi & termene'],
+  ['clients','Clienți'],
+  ['finance','Rapoarte financiare'],
+  ['packages','Popularitate pachete'],
+  ['requests','Cereri clienți'],
+];
+
+function renderAdminDashboard(){
+  if(!session || session.role!=='admin'){ setView('auth'); return ''; }
+  return `
+  <div class="admin-shell">
+    <div class="admin-sidebar">
+      <div class="admin-brand">Panou administrator</div>
+      ${ADMIN_SECTIONS.map(([key,label])=>`
+        <button class="admin-nav-item ${adminSection===key?'active':''}" data-adminsection="${key}">${label}</button>
+      `).join('')}
+    </div>
+    <div class="admin-main">
+      ${adminSection==='overview' ? renderAdminOverview() : ''}
+      ${adminSection==='orders' ? renderAdminOrders() : ''}
+      ${adminSection==='clients' ? renderAdminClients() : ''}
+      ${adminSection==='finance' ? renderAdminFinance() : ''}
+      ${adminSection==='packages' ? renderAdminPackages() : ''}
+      ${adminSection==='requests' ? renderAdminRequests() : ''}
+    </div>
+  </div>`;
+}
+
+function renderAdminOverview(){
+  const tx = getTransactions();
+  const totalRevenue = tx.reduce((s,t)=>s+t.amount,0);
+  const now = new Date();
+  const monthRevenue = tx.filter(t=> new Date(t.date).getMonth()===now.getMonth() && new Date(t.date).getFullYear()===now.getFullYear()).reduce((s,t)=>s+t.amount,0);
+  const activeOrders = DB.orders.filter(o=> daysUntil(o.deadlineDate) >= 0).length;
+  const expiringSoon = DB.orders.filter(o=> daysUntil(o.deadlineDate) <= 30 && daysUntil(o.deadlineDate) >= 0).length;
+  const avgOrder = DB.orders.length ? (DB.orders.reduce((s,o)=>s+o.firstAmount,0)/DB.orders.length) : 0;
+  const recent = [...DB.orders].sort((a,b)=> new Date(b.pickupRequestDate)-new Date(a.pickupRequestDate)).slice(0,5);
+  const pkgStats = packageStats();
+  const maxCount = Math.max(1, ...pkgStats.map(p=>p.count));
+
+  return `
+    <span class="eyebrow">Prezentare generală</span>
+    <h1 style="font-size:28px;margin-bottom:24px;">Bună, administrator</h1>
+    <div class="kpi-grid">
+      <div class="kpi-card"><span class="eyebrow">Venit total</span><div class="kpi-value">${fmt(totalRevenue)} lei</div><div class="kpi-sub">din toate tranzacțiile încasate</div></div>
+      <div class="kpi-card"><span class="eyebrow">Venit luna curentă</span><div class="kpi-value">${fmt(monthRevenue)} lei</div><div class="kpi-sub">${now.toLocaleDateString('ro-RO',{month:'long', year:'numeric'})}</div></div>
+      <div class="kpi-card"><span class="eyebrow">Comenzi active</span><div class="kpi-value">${activeOrders}</div><div class="kpi-sub">${expiringSoon} expiră în ≤30 zile</div></div>
+      <div class="kpi-card"><span class="eyebrow">Comandă medie</span><div class="kpi-value">${fmt(avgOrder)} lei</div><div class="kpi-sub">${DB.orders.length} comenzi în total · ${DB.users.length} clienți</div></div>
+    </div>
+
+    <div class="grid grid-2" style="align-items:start;">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:16px;">Comenzi recente</h3>
+        ${recent.length===0 ? `<p class="muted">Nicio comandă încă.</p>` : `
+          <table>
+            <thead><tr><th>Bon</th><th>Client</th><th>Pachet</th><th>Dată</th></tr></thead>
+            <tbody>${recent.map(o=>`<tr><td class="mono">${o.id}</td><td>${o.clientEmail}</td><td>${PACKAGES[o.size].label}</td><td>${fmtDate(o.pickupRequestDate)}</td></tr>`).join('')}</tbody>
+          </table>`}
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:16px;">Pachete după nr. de comenzi</h3>
+        ${pkgStats.map(p=>`
+          <div class="hbar-row">
+            <div class="hbar-label">${PACKAGES[p.size].label}</div>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${(p.count/maxCount*100)||0}%;"><span>${p.count>0?p.count:''}</span></div></div>
+            <div class="hbar-value">${fmt(p.revenue)} lei</div>
+          </div>
+        `).join('')}
+        <button class="btn btn-outline btn-sm" style="margin-top:14px;" data-adminsection="packages">Vezi raport complet</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminOrders(){
+  let orders = [...DB.orders].sort((a,b)=> new Date(a.deadlineDate) - new Date(b.deadlineDate));
+  if(adminFilter30) orders = orders.filter(o=> daysUntil(o.deadlineDate) <= 30);
+  return `
+    <span class="eyebrow">Comenzi</span>
+    <h1 style="font-size:28px;margin-bottom:20px;">Toate comenzile & termenele</h1>
+    <div class="checkline" style="border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin-bottom:20px;">
+      <label>Arată doar comenzile care expiră în ≤ 30 de zile</label>
+      <input type="checkbox" id="admin-filter30" ${adminFilter30?'checked':''} style="width:18px;">
+    </div>
+    ${orders.length===0 ? `<div class="empty">Nicio comandă de afișat.</div>` : `
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <table>
+        <thead><tr>
+          <th>Bon</th><th>Client</th><th>Pachet</th><th>Durată</th><th>Ridicare</th><th>Termen</th><th>Zile rămase</th><th>Plată</th><th>Acțiune</th>
+        </tr></thead>
+        <tbody>
+        ${orders.map(o=>{
+          const left = daysUntil(o.deadlineDate);
+          const badge = left<0?'badge-danger':(left<=30?'badge-warn':'badge-ok');
+          return `<tr>
+            <td class="mono">${o.id}</td>
+            <td>${o.clientEmail}</td>
+            <td>${PACKAGES[o.size].label}</td>
+            <td>${DURATIONS[o.durKey].sub} (${o.months}L)</td>
+            <td>${fmtDate(o.pickupRequestDate)}</td>
+            <td>${fmtDate(o.deadlineDate)}</td>
+            <td><span class="badge ${badge}">${left} zile</span></td>
+            <td><span class="badge ${o.paymentStatus==='plătit'?'badge-ok':'badge-warn'}">${o.paymentStatus}${o.receiptNumber?(' · '+o.receiptNumber):''}</span></td>
+            <td>${o.paymentStatus!=='plătit' ? `<button class="btn btn-sm btn-primary" data-markpaid="${o.id}">Marchează plătit</button>` : '—'}</td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  `;
+}
+
+function renderAdminClients(){
+  const clients = clientStats().filter(c=>{
+    const q = adminClientSearch.trim().toLowerCase();
+    if(!q) return true;
+    return c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q);
+  });
+  const totalClients = DB.users.length;
+  const activeClients = clientStats().filter(c=>c.activeOrders>0).length;
+  return `
+    <span class="eyebrow">Clienți</span>
+    <h1 style="font-size:28px;margin-bottom:20px;">Baza de clienți</h1>
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><span class="eyebrow">Total clienți</span><div class="kpi-value">${totalClients}</div></div>
+      <div class="kpi-card"><span class="eyebrow">Clienți cu abonament activ</span><div class="kpi-value">${activeClients}</div></div>
+      <div class="kpi-card"><span class="eyebrow">Valoare medie / client</span><div class="kpi-value">${fmt(totalClients?clientStats().reduce((s,c)=>s+c.spent,0)/totalClients:0)} lei</div></div>
+    </div>
+    <div class="field" style="max-width:340px;">
+      <label>Caută client</label>
+      <input id="admin-client-search" placeholder="Nume sau email" value="${adminClientSearch}">
+    </div>
+    ${clients.length===0 ? `<div class="empty">Niciun client găsit.</div>` : `
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <table>
+        <thead><tr><th>Nume</th><th>Email</th><th>Comenzi</th><th>Active</th><th>Total cheltuit</th><th>Ultima comandă</th></tr></thead>
+        <tbody>
+        ${clients.map(c=>`<tr>
+          <td>${c.name}</td>
+          <td>${c.email}</td>
+          <td>${c.ordersCount}</td>
+          <td>${c.activeOrders>0 ? `<span class="badge badge-ok">${c.activeOrders}</span>` : '<span class="muted">0</span>'}</td>
+          <td class="mono">${fmt(c.spent)} lei</td>
+          <td>${c.lastDate?fmtDate(c.lastDate):'—'}</td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  `;
+}
+
+function renderAdminFinance(){
+  const rows = groupRevenue(financeGroupBy);
+  const tx = getTransactions();
+  const totalRevenue = tx.reduce((s,t)=>s+t.amount,0);
+  const byType = {};
+  tx.forEach(t=>{ byType[t.type] = (byType[t.type]||0) + t.amount; });
+  const maxVal = Math.max(1, ...rows.map(r=>r.total));
+  const chartRows = rows.slice(-14); // last 14 points to keep chart readable
+
+  return `
+    <span class="eyebrow">Rapoarte financiare</span>
+    <h1 style="font-size:28px;margin-bottom:20px;">Venituri</h1>
+
+    <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi-card"><span class="eyebrow">Venit total</span><div class="kpi-value">${fmt(totalRevenue)} lei</div></div>
+      <div class="kpi-card"><span class="eyebrow">Din abonamente</span><div class="kpi-value">${fmt(byType['Abonament']||0)} lei</div></div>
+      <div class="kpi-card"><span class="eyebrow">Din servicii adiționale</span><div class="kpi-value">${fmt((byType['Servicii adiționale']||0)+(byType['Ridicare parțială']||0))} lei</div></div>
+    </div>
+
+    <div class="segmented" style="margin-bottom:18px;">
+      <button data-financegroup="zi" class="${financeGroupBy==='zi'?'active':''}">Pe zile</button>
+      <button data-financegroup="luna" class="${financeGroupBy==='luna'?'active':''}">Pe luni</button>
+    </div>
+
+    <div class="card" style="margin-bottom:28px;">
+      ${chartRows.length===0 ? `<p class="muted">Nu există încă tranzacții.</p>` : `
+      <div class="barchart">
+        ${chartRows.map(r=>`
+          <div class="bar-col">
+            <div class="bar-value">${r.total>0?Math.round(r.total):''}</div>
+            <div class="bar" style="height:${Math.max(4,(r.total/maxVal*100))}%;"></div>
+            <div class="bar-label">${r.key}</div>
+          </div>
+        `).join('')}
+      </div>`}
+    </div>
+
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <table>
+        <thead><tr><th>Perioadă</th><th>Nr. tranzacții</th><th>Venit</th></tr></thead>
+        <tbody>${[...rows].reverse().map(r=>`<tr><td>${r.key}</td><td>${r.count}</td><td class="mono">${fmt(r.total)} lei</td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderAdminPackages(){
+  const pkgStats = packageStats();
+  const durStats = durationStats();
+  const maxPkgCount = Math.max(1, ...pkgStats.map(p=>p.count));
+  const maxDurCount = Math.max(1, ...durStats.map(d=>d.count));
+  const totalOrders = DB.orders.length || 1;
+  const best = [...pkgStats].sort((a,b)=>b.count-a.count)[0];
+
+  return `
+    <span class="eyebrow">Popularitate</span>
+    <h1 style="font-size:28px;margin-bottom:6px;">Cele mai vândute pachete</h1>
+    <p class="muted" style="margin-bottom:24px;">${best.count>0 ? `Cel mai popular: <strong>${PACKAGES[best.size].label}</strong>, cu ${best.count} comenzi (${Math.round(best.count/totalOrders*100)}% din total).` : 'Nu există încă suficiente comenzi.'}</p>
+
+    <div class="grid grid-2" style="align-items:start;">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:16px;">După mărimea pachetului</h3>
+        ${pkgStats.map(p=>`
+          <div class="hbar-row">
+            <div class="hbar-label">${PACKAGES[p.size].label}</div>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${(p.count/maxPkgCount*100)||0}%;"><span>${p.count>0?p.count:''}</span></div></div>
+            <div class="hbar-value">${fmt(p.revenue)} lei</div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:16px;">După durata depozitării</h3>
+        ${durStats.map(d=>`
+          <div class="hbar-row">
+            <div class="hbar-label">${DURATIONS[d.dur].sub}</div>
+            <div class="hbar-track"><div class="hbar-fill" style="width:${(d.count/maxDurCount*100)||0}%;"><span>${d.count>0?d.count:''}</span></div></div>
+            <div class="hbar-value">${fmt(d.revenue)} lei</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderAdminRequests(){
+  return `
+    <span class="eyebrow">Cereri</span>
+    <h1 style="font-size:28px;margin-bottom:20px;">Cereri clienți</h1>
+    ${DB.requests.length===0 ? `<div class="empty">Nicio cerere în așteptare.</div>` : `
+    <div class="card" style="padding:0;overflow-x:auto;">
+      <table>
+        <thead><tr><th>Tip</th><th>Client</th><th>Bon</th><th>Detalii</th><th>Cost</th><th>Dată solicitare</th></tr></thead>
+        <tbody>
+        ${[...DB.requests].reverse().map(r=>`<tr>
+          <td>${r.type==='partial'?'Ridicare parțială':'Servicii adiționale'}</td>
+          <td>${r.clientEmail}</td>
+          <td class="mono">${r.orderId}</td>
+          <td>${r.details}</td>
+          <td class="mono">${fmt(r.cost)} lei</td>
+          <td>${fmtDate(r.date)}</td>
+        </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  `;
+}
+
+/* =========================================================
+   EVENT HANDLERS
+   ========================================================= */
+function attachHandlers(){
+  document.querySelectorAll('[data-nav]').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(el.dataset.servicestab) servicesTab = el.dataset.servicestab;
+      setView(el.dataset.nav);
+    });
+  });
+  document.querySelectorAll('[data-action="startLogin"]').forEach(el=>el.addEventListener('click', ()=>{ authMode='login'; setView('auth'); }));
+  document.querySelectorAll('[data-action="startRegister"]').forEach(el=>el.addEventListener('click', ()=>{ authMode='register'; setView('auth'); }));
+  document.querySelectorAll('[data-action="logout"]').forEach(el=>el.addEventListener('click', ()=>{ session=null; showToast('Ai ieșit din cont.'); setView('home'); }));
+  document.querySelectorAll('[data-authmode]').forEach(el=>el.addEventListener('click', ()=>{ authMode=el.dataset.authmode; render(); }));
+  document.querySelectorAll('[data-action="doLogin"]').forEach(el=>el.addEventListener('click', doLogin));
+  document.querySelectorAll('[data-action="doRegister"]').forEach(el=>el.addEventListener('click', doRegister));
+  document.querySelectorAll('[data-action="demoClientLogin"]').forEach(el=>el.addEventListener('click', demoClientLogin));
+  document.querySelectorAll('[data-action="demoAdminLogin"]').forEach(el=>el.addEventListener('click', demoAdminLogin));
+  document.querySelectorAll('[data-action="sendContact"]').forEach(el=>el.addEventListener('click', ()=>{ showToast('Mesaj trimis! Îți răspundem curând.'); setView('home'); }));
+
+  document.querySelectorAll('[data-servicestab]:not([data-nav])').forEach(el=>el.addEventListener('click', ()=>{ servicesTab = el.dataset.servicestab; render(); }));
+  document.querySelectorAll('[data-durtab]').forEach(el=>el.addEventListener('click', ()=>{ svcDur = el.dataset.durtab; render(); }));
+
+  document.querySelectorAll('[data-action="startBooking"]').forEach(el=>el.addEventListener('click', ()=>{
+    startBooking(el.dataset.size, el.dataset.dur);
+  }));
+  document.querySelectorAll('[data-bookdur]').forEach(el=>el.addEventListener('click', ()=>{
+    booking.durKey = el.dataset.bookdur;
+    booking.months = DURATIONS[booking.durKey].def;
+    render();
+  }));
+  document.querySelectorAll('[data-bookpkg]').forEach(el=>el.addEventListener('click', ()=>{ booking.size = el.dataset.bookpkg; render(); }));
+  const monthsRange = document.getElementById('months-range');
+  if(monthsRange) monthsRange.addEventListener('input', (e)=>{ booking.months = parseInt(e.target.value); render(); });
+  document.querySelectorAll('[data-pay]').forEach(el=>el.addEventListener('click', ()=>{ booking.payment = el.dataset.pay; render(); }));
+  const bookJudet = document.querySelector('[data-bookjudet]');
+  if(bookJudet) bookJudet.addEventListener('change', (e)=>{
+    booking.judet = e.target.value;
+    booking.localitate = booking.judet==='București' ? BUCURESTI_LOCALITATI[0] : ILFOV_LOCALITATI[0].name;
+    render();
+  });
+  const bookLoc = document.querySelector('[data-bookloc]');
+  if(bookLoc) bookLoc.addEventListener('change', (e)=>{ booking.localitate = e.target.value; render(); });
+  const bookStrada = document.getElementById('book-strada');
+  if(bookStrada) bookStrada.addEventListener('input', (e)=>{ booking.strada = e.target.value; });
+  const bookDetalii = document.getElementById('book-detalii');
+  if(bookDetalii) bookDetalii.addEventListener('input', (e)=>{ booking.detalii = e.target.value; });
+  document.querySelectorAll('[data-action="confirmBooking"]').forEach(el=>el.addEventListener('click', confirmBooking));
+
+  document.querySelectorAll('[data-clienttab]').forEach(el=>el.addEventListener('click', ()=>{ clientTab = el.dataset.clienttab; render(); }));
+  document.querySelectorAll('[data-payorder]').forEach(el=>el.addEventListener('click', ()=> payOrder(el.dataset.payorder, el.dataset.method)));
+  document.querySelectorAll('[data-action="addServices"]').forEach(el=>el.addEventListener('click', addServices));
+  document.querySelectorAll('[data-action="requestPartial"]').forEach(el=>el.addEventListener('click', requestPartial));
+
+  document.querySelectorAll('[data-adminsection]').forEach(el=>el.addEventListener('click', ()=>{ adminSection = el.dataset.adminsection; render(); }));
+  const filter30 = document.getElementById('admin-filter30');
+  if(filter30) filter30.addEventListener('change', (e)=>{ adminFilter30 = e.target.checked; render(); });
+  document.querySelectorAll('[data-markpaid]').forEach(el=>el.addEventListener('click', ()=> markPaid(el.dataset.markpaid)));
+  document.querySelectorAll('[data-financegroup]').forEach(el=>el.addEventListener('click', ()=>{ financeGroupBy = el.dataset.financegroup; render(); }));
+  const clientSearch = document.getElementById('admin-client-search');
+  if(clientSearch){
+    clientSearch.addEventListener('input', (e)=>{ adminClientSearch = e.target.value; });
+    clientSearch.addEventListener('keyup', (e)=>{ if(e.key==='Enter'){ render(); } });
+    clientSearch.addEventListener('blur', ()=>{ render(); });
+  }
+}
+
+async function demoClientLogin(){
+  await ensureDemoData();
+  session = {email: DEMO_CLIENT_EMAIL, name: 'Ana Popescu (demo)', role:'client'};
+  showToast('Autentificat cu contul demo de client.');
+  setView(booking ? 'booking' : 'clientDashboard');
+}
+
+async function demoAdminLogin(){
+  session = {email: ADMIN_EMAIL, role:'admin'};
+  showToast('Autentificat cu contul demo de administrator.');
+  setView('adminDashboard');
+}
+
+async function ensureDemoData(){
+  if(!DB.users.find(u=>u.email===DEMO_CLIENT_EMAIL)){
+    DB.users.push({name:'Ana Popescu (demo)', email:DEMO_CLIENT_EMAIL, password:DEMO_CLIENT_PASS});
+  }
+  if(!DB.orders.find(o=>o.clientEmail===DEMO_CLIENT_EMAIL)){
+    const start = addDays(new Date(), -20);
+    const demoOrder = {
+      id: uid('ORD'),
+      clientEmail: DEMO_CLIENT_EMAIL,
+      size: 'mediu',
+      durKey: 'sezoniera',
+      months: 4,
+      payment: 'integral',
+      address: {judet:'București', localitate:'Sector 2', strada:'Str. Exemplu nr. 12', detalii:''},
+      transportCost: 0,
+      pickupRequestDate: start.toISOString(),
+      deadlineDate: addMonths(start, 4).toISOString(),
+      paymentStatus: 'plătit',
+      paymentMethod: 'online',
+      receiptNumber: null,
+      firstAmount: computeIntegral('mediu','sezoniera',4).total,
+      additionalServices: [{id:uid('SVC'), count:2, itemName:'Sacou, Pulover, Jachetă, Hanorac', unitPrice:29.9, packaging:true, inventory:false, cost:2*29.9+PACKAGING_PRICE, date:new Date().toISOString()}],
+      status: 'activ',
+    };
+    DB.orders.push(demoOrder);
+    DB.requests.push({type:'services', clientEmail:DEMO_CLIENT_EMAIL, orderId:demoOrder.id, details:'2× Sacou, Pulover, Jachetă, Hanorac + ambalare', cost:demoOrder.additionalServices[0].cost, date:new Date().toISOString()});
+  }
+  await saveDB();
+}
+
+async function doLogin(){
+  const email = document.getElementById('a-email').value.trim().toLowerCase();
+  const pass = document.getElementById('a-pass').value;
+  if(email===ADMIN_EMAIL && pass===ADMIN_PASS){
+    session = {email, role:'admin'};
+    showToast('Bun venit, admin.');
+    setView('adminDashboard');
+    return;
+  }
+  const u = DB.users.find(u=>u.email===email && u.password===pass);
+  if(!u){ showToast('Email sau parolă incorecte.'); return; }
+  session = {email:u.email, name:u.name, role:'client'};
+  showToast('Autentificare reușită.');
+  setView(booking ? 'booking' : 'clientDashboard');
+}
+
+async function doRegister(){
+  const name = document.getElementById('a-name').value.trim();
+  const email = document.getElementById('a-email').value.trim().toLowerCase();
+  const pass = document.getElementById('a-pass').value;
+  if(!name || !email || !pass){ showToast('Completează toate câmpurile.'); return; }
+  if(DB.users.find(u=>u.email===email)){ showToast('Există deja un cont cu acest email.'); return; }
+  DB.users.push({name, email, password:pass});
+  await saveDB();
+  session = {email, name, role:'client'};
+  showToast('Cont creat cu succes.');
+  if(booking){ await confirmBooking(); } else { setView('clientDashboard'); }
+}
+
+async function payOrder(orderId, method){
+  const o = DB.orders.find(o=>o.id===orderId);
+  if(!o) return;
+  if(method==='online'){
+    o.paymentStatus = 'plătit';
+    o.paymentMethod = 'online';
+  } else {
+    o.paymentMethod = 'la ridicare';
+    showToast('Notat — vei plăti în numerar/card la ridicare.');
+  }
+  await saveDB();
+  render();
+}
+
+async function addServices(){
+  const orderId = document.getElementById('svc-order').value;
+  const count = parseInt(document.getElementById('svc-count').value || '0');
+  const typeSel = document.getElementById('svc-type');
+  const unitPrice = parseFloat(typeSel.value);
+  const itemName = typeSel.selectedOptions[0].dataset.name;
+  const pack = document.getElementById('svc-pack').checked;
+  const inv = document.getElementById('svc-inv').checked;
+  const o = DB.orders.find(o=>o.id===orderId);
+  if(!o) return;
+  let cost = count * unitPrice + (pack?PACKAGING_PRICE:0) + (inv?INVENTORY_PRICE:0);
+  if(cost<=0){ showToast('Alege cel puțin un serviciu.'); return; }
+  const entry = {id:uid('SVC'), count, itemName, unitPrice, packaging:pack, inventory:inv, cost, date:new Date().toISOString()};
+  o.additionalServices.push(entry);
+  DB.requests.push({type:'services', clientEmail:session.email, orderId, details:`${count}× ${itemName}${pack?' + ambalare':''}${inv?' + inventariere':''}`, cost, date:new Date().toISOString()});
+  await saveDB();
+  showToast(`Servicii adăugate — cost unic ${fmt(cost)} lei.`);
+  render();
+}
+
+async function requestPartial(){
+  const orderId = document.getElementById('pp-order').value;
+  const items = document.getElementById('pp-items').value.trim();
+  const date = document.getElementById('pp-date').value;
+  if(!items){ showToast('Descrie articolele dorite.'); return; }
+  if(daysUntil(date) < 2){ showToast('Livrarea trebuie cerută cu minimum 48 de ore înainte.'); return; }
+  DB.requests.push({type:'partial', clientEmail:session.email, orderId, details:`${items} — livrare pe ${fmtDate(date)}`, cost:PARTIAL_PICKUP_PRICE, date:new Date().toISOString()});
+  await saveDB();
+  showToast('Cerere de ridicare parțială trimisă.');
+  render();
+}
+
+async function markPaid(orderId){
+  const bon = prompt('Introdu numărul bonului de plată:');
+  if(!bon) return;
+  const o = DB.orders.find(o=>o.id===orderId);
+  o.paymentStatus = 'plătit';
+  o.receiptNumber = bon;
+  await saveDB();
+  showToast('Plată înregistrată.');
+  render();
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+(async function init(){
+  await loadDB();
+  render();
+})();
+</script>
+</body>
+</html>
